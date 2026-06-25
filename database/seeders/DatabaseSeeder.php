@@ -8,6 +8,9 @@ use App\Models\User;
 use App\Models\WasteCategory;
 use App\Models\WasteBank;
 use App\Models\Article;
+use App\Models\EcoProduct;
+use App\Models\PartnerDemand;
+use App\Models\Reward;
 
 class DatabaseSeeder extends Seeder
 {
@@ -201,6 +204,171 @@ class DatabaseSeeder extends Seeder
 
         foreach ($articles as $art) {
             Article::create($art);
+        }
+
+        // Retrieve categories to seed partner demands
+        $catPlastik = WasteCategory::where('category_name', 'Plastik')->first();
+        $catKertas = WasteCategory::where('category_name', 'Kertas')->first();
+        $catLogam = WasteCategory::where('category_name', 'Logam')->first();
+
+        // 1. Seed Eco Products
+        $products = [
+            [
+                'name' => 'Tote Bag Reusable dari Katun Organik',
+                'description' => 'Tote bag premium serbaguna berbahan katun organik 100%. Kuat, modis, dan dapat dicuci berulang kali. Mengurangi pemakaian kantong plastik sekali pakai.',
+                'price' => 45000.00,
+                'price_points' => 300,
+                'category' => 'Gaya Hidup Ramah Lingkungan',
+                'image' => 'https://images.unsplash.com/photo-1544816155-12df9643f363?w=800&q=80',
+                'stock' => 50
+            ],
+            [
+                'name' => 'Stainless Tumbler 500ml - Eco Edition',
+                'description' => 'Tumbler insulasi vakum berbahan stainless steel kualitas food-grade 304. Menjaga suhu minuman dingin hingga 24 jam dan panas hingga 12 jam.',
+                'price' => 80000.00,
+                'price_points' => 600,
+                'category' => 'Gaya Hidup Ramah Lingkungan',
+                'image' => 'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=800&q=80',
+                'stock' => 30
+            ],
+            [
+                'name' => 'Tas Ransel Daur Ulang Plastik Kemasan',
+                'description' => 'Tas ransel berukuran sedang yang ditenun secara kreatif dari kemasan kopi instan plastik bekas. Unik, kedap air, dan memiliki nilai seni circular tinggi.',
+                'price' => 120000.00,
+                'price_points' => 900,
+                'category' => 'Produk Daur Ulang',
+                'image' => 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80',
+                'stock' => 10
+            ],
+            [
+                'name' => 'Dompet Lipat Cantik dari Kemasan Detergen',
+                'description' => 'Dompet saku yang terbuat dari bahan plastik kemasan detergen bekas yang dibersihkan dan dilapisi mika pelindung. Jahitan kuat dan awet.',
+                'price' => 35000.00,
+                'price_points' => 250,
+                'category' => 'Produk Daur Ulang',
+                'image' => 'https://images.unsplash.com/photo-1627124765135-56c6c51b7454?w=800&q=80',
+                'stock' => 15
+            ],
+            [
+                'name' => 'Pot Bunga Estetik dari Botol Kaca Bekas',
+                'description' => 'Pot tanaman meja minimalis bergaya Scandinavian yang dibuat dari potongan botol kaca bekas sirup yang dipoles halus ujungnya.',
+                'price' => 25000.00,
+                'price_points' => 150,
+                'category' => 'Produk Daur Ulang',
+                'image' => 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=800&q=80',
+                'stock' => 25
+            ],
+            [
+                'name' => 'Rak Mini Meja Serbaguna dari Kardus Tebal',
+                'description' => 'Rak mini susun 3 untuk menata kosmetik atau alat tulis. Dibuat dari potongan kardus bekas tebal berkerapatan tinggi dengan balutan kertas kado batik daur ulang.',
+                'price' => 50000.00,
+                'price_points' => 400,
+                'category' => 'Furnitur Daur Ulang',
+                'image' => 'https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?w=800&q=80',
+                'stock' => 8
+            ]
+        ];
+
+        foreach ($products as $prod) {
+            EcoProduct::create($prod);
+        }
+
+        // 2. Seed Partner Demands
+        if ($catPlastik && $catKertas && $catLogam) {
+            $demands = [
+                [
+                    'partner_name' => 'UMKM Kerajinan Plastik Melati',
+                    'partner_type' => 'UMKM',
+                    'waste_category_id' => $catPlastik->id,
+                    'required_weight' => 15.5,
+                    'location' => 'Yogyakarta',
+                    'description' => 'Membutuhkan botol plastik bening bekas (PET) bersih untuk diolah menjadi kerajinan lampion gantung dan vas bunga hias.'
+                ],
+                [
+                    'partner_name' => 'Pabrik Kertas Recycle Jaya',
+                    'partner_type' => 'Industri',
+                    'waste_category_id' => $catKertas->id,
+                    'required_weight' => 120.0,
+                    'location' => 'Surabaya',
+                    'description' => 'Membutuhkan tumpukan koran, buku bekas, dan kardus bekas dalam jumlah besar untuk diolah kembali menjadi bubur kertas (pulp).'
+                ],
+                [
+                    'partner_name' => 'Bank Sampah Suka Maju',
+                    'partner_type' => 'Bank Sampah',
+                    'waste_category_id' => $catLogam->id,
+                    'required_weight' => 45.0,
+                    'location' => 'Jakarta Selatan',
+                    'description' => 'Menerima kaleng logam bekas minuman softdrink aluminium secara berkelanjutan untuk disalurkan ke pabrik peleburan logam resmi.'
+                ],
+                [
+                    'partner_name' => 'UMKM Kreasi Kardus Nusantara',
+                    'partner_type' => 'UMKM',
+                    'waste_category_id' => $catKertas->id,
+                    'required_weight' => 30.0,
+                    'location' => 'Bandung',
+                    'description' => 'Mencari kardus bekas bergelombang (corrugated cardboard) tebal yang masih rata dan kering untuk bahan dasar mainan edukatif anak.'
+                ]
+            ];
+
+            foreach ($demands as $dem) {
+                PartnerDemand::create($dem);
+            }
+        }
+
+        // 3. Seed Rewards
+        $rewards = [
+            [
+                'title' => 'Voucher Belanja Indomaret Rp50.000',
+                'category' => 'Voucher',
+                'points_required' => 800,
+                'image' => 'https://images.unsplash.com/photo-1556742044-3c52d6e88c62?w=800&q=80',
+                'description' => 'Voucher digital belanja senilai Rp50.000 yang dapat digunakan langsung di seluruh gerai fisik Indomaret di Indonesia.',
+                'stock' => 100
+            ],
+            [
+                'title' => 'Voucher GrabFood Diskon Rp25.000',
+                'category' => 'Voucher',
+                'points_required' => 400,
+                'image' => 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80',
+                'description' => 'Kode voucher diskon makanan senilai Rp25.000 melalui aplikasi GrabFood tanpa minimum pembelian.',
+                'stock' => 200
+            ],
+            [
+                'title' => 'Bibit Pohon Mangga Harum Manis Unggul',
+                'category' => 'Produk Eco',
+                'points_required' => 300,
+                'image' => 'https://images.unsplash.com/photo-1592150621744-aca64f48394a?w=800&q=80',
+                'description' => 'Bibit pohon mangga harum manis setinggi 40-60 cm siap tanam. Dikirim langsung ke alamat rumah Anda dengan media tanam organik.',
+                'stock' => 40
+            ],
+            [
+                'title' => 'Stainless Steel Reusable Straw Set',
+                'category' => 'Produk Eco',
+                'points_required' => 250,
+                'image' => 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=800&q=80',
+                'description' => 'Set sedotan ramah lingkungan terdiri dari: 1 sedotan lurus, 1 sedotan bengkok, 1 sedotan bubble, 1 brush pembersih, dan 1 linen pouch.',
+                'stock' => 80
+            ],
+            [
+                'title' => 'E-Certificate Resmi Eco Champion Lvl 1',
+                'category' => 'Benefit Digital',
+                'points_required' => 100,
+                'image' => 'https://images.unsplash.com/photo-1589330694653-ded6df53f7ee?w=800&q=80',
+                'description' => 'Sertifikat apresiasi digital bertandatangan resmi pendiri WasteWise yang memvalidasi partisipasi aktif Anda dalam misi melestarikan bumi.',
+                'stock' => 999
+            ],
+            [
+                'title' => 'Badge Profil Eksklusif "Carbon Warrior"',
+                'category' => 'Benefit Digital',
+                'points_required' => 200,
+                'image' => 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=800&q=80',
+                'description' => 'Lencana profil bertema hutan lestari yang akan terpasang secara permanen di samping nama Anda di leaderboard dan menu profil.',
+                'stock' => 999
+            ]
+        ];
+
+        foreach ($rewards as $rew) {
+            Reward::create($rew);
         }
     }
 }

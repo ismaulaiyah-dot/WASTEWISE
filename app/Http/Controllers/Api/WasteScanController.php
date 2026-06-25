@@ -49,14 +49,14 @@ class WasteScanController extends Controller
 
         // Explicit Object Mapping (Backend Verification)
         $wasteMapping = [
-            'bottle' => 'Plastic Waste', 'cup' => 'Plastic Waste', 'wine glass' => 'Glass Waste', 'bowl' => 'Plastic Waste',
-            'cell phone' => 'E-Waste', 'laptop' => 'E-Waste', 'tv' => 'E-Waste', 'mouse' => 'E-Waste', 'keyboard' => 'E-Waste',
-            'book' => 'Paper Waste', 'paper' => 'Paper Waste', 'cardboard' => 'Paper Waste',
-            'apple' => 'Organic Waste', 'banana' => 'Organic Waste', 'orange' => 'Organic Waste', 'broccoli' => 'Organic Waste', 'carrot' => 'Organic Waste',
-            'fork' => 'Metal Waste', 'knife' => 'Metal Waste', 'spoon' => 'Metal Waste', 'can' => 'Metal Waste'
+            'bottle' => 'Plastik', 'cup' => 'Plastik', 'wine glass' => 'Kaca', 'bowl' => 'Plastik',
+            'cell phone' => 'Elektronik', 'laptop' => 'Elektronik', 'tv' => 'Elektronik', 'mouse' => 'Elektronik', 'keyboard' => 'Elektronik',
+            'book' => 'Kertas', 'paper' => 'Kertas', 'cardboard' => 'Kertas',
+            'apple' => 'Organik', 'banana' => 'Organik', 'orange' => 'Organik', 'broccoli' => 'Organik', 'carrot' => 'Organik',
+            'fork' => 'Logam', 'knife' => 'Logam', 'spoon' => 'Logam', 'can' => 'Logam'
         ];
 
-        $mappedCategory = $wasteMapping[$className] ?? 'Other Waste';
+        $mappedCategory = $wasteMapping[$className] ?? 'Lainnya';
 
         // Dynamic AI Analysis Summary Generation
         $recommendation = "AI mendeteksi objek berupa " . ucfirst($className) . " dengan confidence score " . $confidence . "%. ";
@@ -65,27 +65,27 @@ class WasteScanController extends Controller
         $impact = "Unknown Impact";
         $carbonReduction = 0;
 
-        if (str_contains($mappedCategory, 'Plastic')) {
+        if ($mappedCategory === 'Plastik') {
             $recommendation .= "Sampah termasuk kategori plastik recyclable yang dapat didaur ulang menjadi produk baru. Disarankan untuk membersihkan objek sebelum dibawa ke bank sampah. Dengan mendaur ulang objek ini, pengguna berkontribusi mengurangi limbah plastik dan emisi karbon.";
             $recyclableStatus = "Highly Recyclable";
             $impact = "Moderate Waste Impact";
             $carbonReduction = rand(15, 30);
-        } elseif (str_contains($mappedCategory, 'Paper')) {
+        } elseif ($mappedCategory === 'Kertas') {
             $recommendation .= "Kertas/kardus sangat mudah didaur ulang. Pastikan dalam keadaan kering dan tidak tercampur minyak atau makanan basah untuk memaksimalkan nilai daur ulang.";
             $recyclableStatus = "Highly Recyclable";
             $impact = "Low Waste Impact";
             $carbonReduction = rand(10, 20);
-        } elseif (str_contains($mappedCategory, 'Organic')) {
+        } elseif ($mappedCategory === 'Organik') {
             $recommendation .= "Sampah organik ini sangat cocok untuk dijadikan kompos. Anda dapat memisahkan sisa organik ini untuk menyuburkan tanaman di rumah tanpa harus dibuang ke TPA.";
             $recyclableStatus = "Compostable";
             $impact = "Eco-Friendly Disposal Recommended";
             $carbonReduction = rand(5, 10);
-        } elseif (str_contains($mappedCategory, 'E-Waste')) {
+        } elseif ($mappedCategory === 'Elektronik') {
             $recommendation .= "Limbah elektronik mengandung material beracun sekaligus komponen berharga. HARAP berikan kepada lembaga daur ulang e-waste bersertifikat agar tidak mencemari lingkungan dan air tanah.";
             $recyclableStatus = "Requires Special Processing";
             $impact = "High Waste Impact";
             $carbonReduction = rand(40, 80);
-        } elseif (str_contains($mappedCategory, 'Metal') || str_contains($mappedCategory, 'Glass')) {
+        } elseif ($mappedCategory === 'Logam' || $mappedCategory === 'Kaca') {
             $recommendation .= "Material logam dan kaca dapat didaur ulang berulang kali tanpa kehilangan kualitas sama sekali. Kumpulkan material serupa untuk ditukarkan di bank sampah terdekat untuk mendapat profit maksimal.";
             $recyclableStatus = "Highly Recyclable";
             $impact = "Moderate Waste Impact";

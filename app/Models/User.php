@@ -63,4 +63,24 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(ApiKey::class);
     }
+
+    public function ecoProducts()
+    {
+        return $this->hasMany(EcoProduct::class);
+    }
+
+    public function ecoOrders()
+    {
+        return $this->hasMany(EcoOrder::class, 'buyer_id');
+    }
+
+    public function redemptions()
+    {
+        return $this->hasMany(Redemption::class);
+    }
+
+    public function wasteExchanges()
+    {
+        return $this->hasMany(WasteExchange::class);
+    }
 }

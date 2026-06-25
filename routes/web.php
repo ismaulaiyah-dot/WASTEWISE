@@ -13,3 +13,6 @@ Route::get('/pickups', function () { return view('pickups.index'); })->name('pic
 Route::get('/waste-banks', function () { return view('banks.index'); })->name('banks');
 Route::get('/education', function () { return view('education.index'); })->name('education');
 Route::get('/profile', function () { return view('profile.index'); })->name('profile');
+Route::get('/marketplace', function () { return view('marketplace.index'); })->name('marketplace');
+Route::get('/exchange', function () { return view('exchange.index'); })->name('exchange');
+Route::get('/redeem', function () { return view('redeem.index'); })->name('redeem');

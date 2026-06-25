@@ -52,6 +52,31 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                 Education
             </a>
+
+            <!-- Separator -->
+            <div class="px-4 pt-3 pb-1">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Circular Economy</p>
+            </div>
+
+            <a href="/marketplace" class="flex items-center gap-3 px-4 py-3 text-slate-700 rounded-xl hover:bg-sky-50 hover:text-sky-700 transition-colors" :class="{'bg-sky-50 text-sky-700 font-semibold': window.location.pathname === '/marketplace'}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                Eco Marketplace
+            </a>
+
+            <a href="/exchange" class="flex items-center gap-3 px-4 py-3 text-slate-700 rounded-xl hover:bg-teal-50 hover:text-teal-700 transition-colors" :class="{'bg-teal-50 text-teal-700 font-semibold': window.location.pathname === '/exchange'}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                Waste Exchange
+            </a>
+
+            <a href="/redeem" class="flex items-center gap-3 px-4 py-3 text-slate-700 rounded-xl hover:bg-purple-50 hover:text-purple-700 transition-colors" :class="{'bg-purple-50 text-purple-700 font-semibold': window.location.pathname === '/redeem'}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+                Redeem Points
+            </a>
+
+            <a href="/profile" class="flex items-center gap-3 px-4 py-3 text-slate-700 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition-colors" :class="{'bg-brand-50 text-brand-700 font-semibold': window.location.pathname === '/profile'}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                Profil Saya
+            </a>
         </div>
         
         <div class="p-4 border-t border-slate-200/50">

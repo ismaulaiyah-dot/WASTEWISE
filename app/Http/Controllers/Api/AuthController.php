@@ -41,7 +41,13 @@ class AuthController extends Controller
         if ($request->has('bio')) $dataToUpdate['bio'] = $request->bio;
         if ($request->has('location')) $dataToUpdate['location'] = $request->location;
 
-        if ($request->hasFile('profile_photo')) {
+        if ($request->boolean('remove_photo') || $request->remove_photo === 'true' || $request->remove_photo === '1' || $request->remove_photo === 1) {
+            // Delete old photo
+            if ($user->profile_photo && Storage::disk('public')->exists($user->profile_photo)) {
+                Storage::disk('public')->delete($user->profile_photo);
+            }
+            $dataToUpdate['profile_photo'] = null;
+        } elseif ($request->hasFile('profile_photo')) {
             // Delete old photo
             if ($user->profile_photo && Storage::disk('public')->exists($user->profile_photo)) {
                 Storage::disk('public')->delete($user->profile_photo);

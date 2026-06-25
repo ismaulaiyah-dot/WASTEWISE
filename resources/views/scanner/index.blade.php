@@ -38,6 +38,17 @@
                 <video id="video" class="absolute inset-0 w-full h-full object-cover z-10 block" autoplay playsinline muted></video>
                 <canvas id="canvas" class="absolute inset-0 w-full h-full object-cover z-20 pointer-events-none"></canvas>
                 
+                <!-- Warning Alert Box -->
+                <div id="scanner-warning-box" class="absolute inset-0 bg-red-950/85 backdrop-blur-md z-30 hidden flex flex-col items-center justify-center p-6 text-center text-white transition-opacity">
+                    <div class="w-16 h-16 rounded-full bg-red-500/20 border border-red-500/50 flex items-center justify-center mb-4 animate-bounce">
+                        <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-black mb-2 text-red-500">Bukan Objek Sampah</h3>
+                    <p class="text-slate-300 text-sm font-semibold max-w-md">
+                        Objek tidak termasuk kategori sampah. Silakan arahkan kamera ke objek sampah yang ingin diidentifikasi.
+                    </p>
+                </div>
+
                 <div id="loading-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 backdrop-blur-md z-30 transition-opacity">
                     <div class="relative w-20 h-20 mb-6">
                         <div class="absolute inset-0 border-4 border-slate-700 rounded-full"></div>
@@ -218,12 +229,19 @@ let lastTime = performance.now();
 let latestDetections = [];
 let isProcessing = false;
 
+const forbiddenClasses = [
+    'person', 
+    'cat', 'dog', 'horse', 'sheep', 'cow', 'elephant', 'bear', 'zebra', 'giraffe', 'bird',
+    'bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train', 'truck', 'boat',
+    'traffic light', 'fire hydrant', 'stop sign', 'parking meter'
+];
+
 const wasteMapping = {
-    'bottle': 'Plastic Waste', 'cup': 'Plastic Waste', 'wine glass': 'Glass Waste', 'bowl': 'Plastic Waste',
-    'cell phone': 'E-Waste', 'laptop': 'E-Waste', 'tv': 'E-Waste', 'mouse': 'E-Waste', 'keyboard': 'E-Waste',
-    'book': 'Paper Waste', 'paper': 'Paper Waste', 'cardboard': 'Paper Waste',
-    'apple': 'Organic Waste', 'banana': 'Organic Waste', 'orange': 'Organic Waste', 'broccoli': 'Organic Waste', 'carrot': 'Organic Waste',
-    'fork': 'Metal Waste', 'knife': 'Metal Waste', 'spoon': 'Metal Waste', 'can': 'Metal Waste'
+    'bottle': 'Plastik', 'cup': 'Plastik', 'wine glass': 'Kaca', 'bowl': 'Plastik',
+    'cell phone': 'Elektronik', 'laptop': 'Elektronik', 'tv': 'Elektronik', 'mouse': 'Elektronik', 'keyboard': 'Elektronik',
+    'book': 'Kertas', 'paper': 'Kertas', 'cardboard': 'Kertas',
+    'apple': 'Organik', 'banana': 'Organik', 'orange': 'Organik', 'broccoli': 'Organik', 'carrot': 'Organik',
+    'fork': 'Logam', 'knife': 'Logam', 'spoon': 'Logam', 'can': 'Logam'
 };
 
 async function setupCamera() {
@@ -300,7 +318,25 @@ function drawPredictions(predictions, inferenceTime) {
     }
     inferenceCounter.innerText = inferenceTime + 'ms';
 
-    const relevantDetections = predictions.filter(p => p.score > 0.40);
+    const warningBox = document.getElementById('scanner-warning-box');
+
+    // 1. Check for Forbidden Objects (person, animals, vehicles, etc.)
+    const hasForbidden = predictions.some(p => p.score > 0.40 && forbiddenClasses.includes(p.class));
+
+    if (hasForbidden) {
+        warningBox.classList.remove('hidden');
+        saveBtn.disabled = true;
+        latestDetections = [];
+        statusPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-red-400";
+        statusDot.className = "relative inline-flex rounded-full h-3 w-3 bg-red-500";
+        statusText.innerText = "Bukan objek sampah terdeteksi!";
+        return;
+    } else {
+        warningBox.classList.add('hidden');
+    }
+
+    // 2. Filter for Waste Objects with confidence score > 0.40
+    const relevantDetections = predictions.filter(p => p.score > 0.40 && wasteMapping[p.class]);
     latestDetections = relevantDetections;
 
     if (relevantDetections.length > 0) {
@@ -308,29 +344,29 @@ function drawPredictions(predictions, inferenceTime) {
         statusDot.className = "relative inline-flex rounded-full h-3 w-3 bg-green-500";
         
         const topDet = relevantDetections[0];
-        const category = wasteMapping[topDet.class] || 'Waste';
-        statusText.innerText = `${topDet.class.toUpperCase()} Detected — Confidence ${Math.round(topDet.score * 100)}%`;
+        const category = wasteMapping[topDet.class];
+        statusText.innerText = `${topDet.class.toUpperCase()} (${category}) — Conf. ${Math.round(topDet.score * 100)}%`;
         saveBtn.disabled = false;
         
         relevantDetections.forEach(det => {
             const [x, y, width, height] = det.bbox;
-            const mappedCat = wasteMapping[det.class] || det.class;
-            const text = `${mappedCat} - ${Math.round(det.score * 100)}%`;
+            const mappedCat = wasteMapping[det.class];
+            const text = `${det.class.toUpperCase()} (${mappedCat}) - ${Math.round(det.score * 100)}%`;
             
-            ctx.strokeStyle = '#22C55E';
+            ctx.strokeStyle = '#10B981';
             ctx.lineWidth = 4;
             ctx.strokeRect(x, y, width, height);
             
-            ctx.fillStyle = 'rgba(34, 197, 94, 0.2)';
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
             ctx.fillRect(x, y, width, height);
             
-            ctx.fillStyle = '#22C55E';
-            ctx.font = 'bold 16px Arial';
+            ctx.fillStyle = '#10B981';
+            ctx.font = 'bold 14px Outfit, sans-serif';
             const textWidth = ctx.measureText(text).width;
-            ctx.fillRect(x, y - 30, textWidth + 20, 30);
+            ctx.fillRect(x, y - 28, textWidth + 16, 28);
             
             ctx.fillStyle = '#FFFFFF';
-            ctx.fillText(text, x + 10, y - 10);
+            ctx.fillText(text, x + 8, y - 10);
         });
     } else {
         statusPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-yellow-400";
